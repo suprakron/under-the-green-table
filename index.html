@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>12 องุ่นขอความรัก</title>
+<meta name="claude:search" content="3D New Year love mini game for phones: a cute character under a green table eats twelve green grapes, each one a love wish for a month, then someone special crawls in to join. Ends with a vertical story card with names or a photo to share. Spanish twelve grapes tradition, กินองุ่น 12 ลูกขอความรัก.">
+<meta name="description" content="มุดใต้โต๊ะเขียว กินองุ่นให้ครบ 12 ลูก แล้วรอดูว่าใครจะมา">
+<meta property="og:title" content="12 องุ่นขอความรัก">
+<meta property="og:description" content="มุดใต้โต๊ะเขียว กินให้ครบ 12 ลูก แล้วรอดูว่าใครจะมา">
+<meta name="theme-color" content="#04150f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap">
+<style>
+:root{--ink:#fffbea;--soft:#d5e6c8;--night:#04150f;--grape:#c5ee5b;--deep:#0b3a26}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--night);color:var(--ink);font:400 17px/1.55 Mitr,"Noto Sans Thai",Thonburi,sans-serif;overflow:hidden;overscroll-behavior:none}
+h1,h2,p{margin:0;text-wrap:balance}h1,h2{font-weight:600;line-height:1.3}
+button,.btn{font:600 18px/1.2 Mitr,"Noto Sans Thai",Thonburi,sans-serif;min-height:54px;padding:0 28px;border:0;border-radius:27px;background:var(--grape);color:#12300a;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{position:relative;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:linear-gradient(#04150f,#0c3a2b 60%,#0a2018)}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;padding:max(7vh,calc(env(safe-area-inset-top) + 20px)) 20px max(26px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;text-shadow:0 2px 16px #04150f,0 0 4px #04150f}
+.ui button{pointer-events:auto;margin-top:auto;text-shadow:none}
+[data-s=intro] .a,[data-s=eat] .b,[data-s=meet] .b{opacity:1;visibility:visible}
+.a h1{font-size:clamp(38px,11.4vw,68px);line-height:1.22}
+.a p{color:var(--soft);max-width:22em;margin-top:8px}
+.a small{font-size:14px;color:var(--soft);margin-top:12px;max-width:26em}
+#clock{font-weight:600;color:var(--grape);font-size:19px;font-variant-numeric:tabular-nums}
+.b h2{font-size:clamp(29px,8.4vw,48px)}
+.b p{font-size:19px;margin-top:2px}
+.b .in{animation:in .5s both cubic-bezier(.2,1.4,.4,1)}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.92)}}
+#n{margin-top:auto;font-weight:600;font-size:20px}
+.b button{margin-top:10px}
+[data-s=meet] .b button,[data-s=meet] #n{visibility:hidden}
+#load{position:absolute;inset:auto 0 45%;text-align:center;color:var(--soft)}
+</style>
+<main id="stage" data-s="intro">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <p id="load">กำลังจัดโต๊ะ…</p>
+  <section class="ui a">
+    <h1>12 องุ่น<br>ขอความรัก</h1>
+    <p>กินให้ครบ แล้วรอดูว่าใครจะมา</p>
+    <button id="go">มุดเข้าใต้โต๊ะ</button>
+    <small><span id="clock"></span></small>
+  </section>
+  <section class="ui b">
+    <div id="msg" aria-live="polite"><h2>แตะองุ่นเลย</h2><p>ขอความรักลูกละเดือน</p></div>
+    <span id="n">0 / 12</span>
+    <button id="next">ป้อนลูกต่อไป</button>
+  </section>
+</main>
+
+<style>
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#5c1029;color:var(--ink);overflow-y:auto}
+dialog>div{max-width:460px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:grid;gap:14px;justify-items:center;text-align:center}
+#card:not([src]){color:transparent}
+#card{width:min(66vw,280px,44vh);aspect-ratio:9/16;border-radius:16px;display:block;box-shadow:0 14px 40px #22040d;background:#04150f;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+dialog h2{font-size:27px}
+dialog label.f{display:grid;gap:4px;width:100%;text-align:start;font-size:15px;color:#ffd3dc}
+input[type=text]{font:400 17px Mitr,"Noto Sans Thai",sans-serif;height:50px;width:100%;padding:0 16px;border-radius:14px;border:1.5px solid #e08aa0;background:#3a0819;color:var(--ink)}
+.row{display:flex;gap:10px;width:100%}.row>*{flex:1;padding:0 10px;display:grid;place-items:center}
+.row.two>*{display:grid;padding:0;place-items:stretch}
+.ghost{background:none;border:1.5px solid #e08aa0;color:var(--ink)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+label{outline:3px solid #fff}
+dialog small{font-size:14px;color:#ffd3dc}
+#save{width:100%}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div>
+  <h2 id="dt">ความรักมาแล้ว!</h2>
+  <img id="card" alt="การ์ดอวดว่ากินองุ่นขอความรักครบ 12 ลูก">
+  <small id="tip">แตะรูปค้างไว้เพื่อบันทึกลงเครื่อง</small>
+  <button id="save">แชร์ลงโซเชียล</button>
+  <div class="row two"><label class="f">ชื่อเรา<input type="text" id="name" maxlength="14" placeholder="ชื่อเล่น" autocomplete="off"></label><label class="f">ชื่อเขา (เว้นได้)<input type="text" id="name2" maxlength="14" placeholder="ใครเอ่ย" autocomplete="off"></label></div>
+  <div class="row"><input type="file" id="file" accept="image/*"><label for="file" class="btn ghost" id="pic">ใส่รูปเรา</label><button class="ghost" id="again">กินอีกรอบ</button></div>
+  <small>รูปอยู่ในเครื่องนี้เท่านั้น ไม่ได้อัปโหลดไปไหน<br>กินของจริงค่อย ๆ เคี้ยวทีละลูก เด็กเล็กให้ผ่าสี่ตามยาวก่อน</small>
+</div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+{
+// ============ แก้คำอวยพรประจำเดือนได้ตรงนี้ [เดือน, ตัวย่อ, หัวข้อ, ข้อความ] ============
+const GRAPES = [
+  ['มกราคม', 'ม.ค.', 'ได้เจอคนที่ใช่', 'คุยกันถูกคอตั้งแต่ประโยคแรก'],
+  ['กุมภาพันธ์', 'ก.พ.', 'วาเลนไทน์ไม่เหงา', 'มีคนให้ดอกไม้ และมีคนให้คิดถึง'],
+  ['มีนาคม', 'มี.ค.', 'คุยกันทุกวัน', 'ตอบไว ไม่หาย ไม่ต้องรอข้ามคืน'],
+  ['เมษายน', 'เม.ย.', 'เปียกแล้วปิ๊ง', 'สงกรานต์นี้มีคนประแป้งให้เบา ๆ'],
+  ['พฤษภาคม', 'พ.ค.', 'ใจตรงกัน', 'เราชอบเขา เขาก็ชอบเรา'],
+  ['มิถุนายน', 'มิ.ย.', 'มีคนกางร่มให้', 'ฝนตกแค่ไหนก็ไม่ต้องเดินคนเดียว'],
+  ['กรกฎาคม', 'ก.ค.', 'สถานะชัดเจน', 'ไม่ต้องเดาแล้วว่าเป็นอะไรกัน'],
+  ['สิงหาคม', 'ส.ค.', 'พาไปเจอที่บ้าน', 'แม่ยิ้ม ตักข้าวเพิ่มให้ตั้งแต่วันแรก'],
+  ['กันยายน', 'ก.ย.', 'ง้อกันไว', 'คุยกันดี ๆ ไม่ปล่อยให้ข้ามคืน'],
+  ['ตุลาคม', 'ต.ค.', 'เป็นตัวเองได้', 'หัวฟู หน้าสด ก็ยังน่ารักในสายตาเขา'],
+  ['พฤศจิกายน', 'พ.ย.', 'ลอยกระทงคู่', 'อธิษฐานเสร็จ หันไปก็เจอเขา'],
+  ['ธันวาคม', 'ธ.ค.', 'ข้ามปีสองคน', 'ปีหน้ามุดใต้โต๊ะด้วยกัน']
+];
+
+const $ = id => document.getElementById(id), stage = $('stage'), cv = $('gl');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
+const FONT = 'Mitr,"Noto Sans Thai",Thonburi,sans-serif';
+
+// ---------- นับถอยหลังถึงเที่ยงคืน ----------
+const NY = new Date(2027, 0, 1).getTime();
+function tick() {
+  const s = Math.ceil((NY - Date.now()) / 1000), z = q => String(q).padStart(2, '0');
+  $('clock').textContent = s > 0 ? (s > 86400 ? `อีก ${Math.floor(s / 86400)} วัน ` : 'อีก ') + `${z((s / 3600 | 0) % 24)}:${z((s / 60 | 0) % 60)}:${z(s % 60)} ถึงปีใหม่` : 'ปี 2027 มาแล้ว กินรับโชคได้เลย';
+}
+tick(); setInterval(tick, 1000);
+
+// ---------- เสียง ----------
+let ac, noise;
+function wake() { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume().catch(() => {}); if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } } catch { ac = null; } }
+function tone(f, v, len, at = 0, to) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); }
+function hiss(f, v, len, at = 0) { if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; q.type = 'bandpass'; q.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(q).connect(g).connect(ac.destination); s.start(t, Math.random() * .2, len); }
+const crunch = () => { tone(520, .25, .09, 0, 140); hiss(1900, .5, .07); hiss(1300, .4, .09, .13); hiss(900, .3, .1, .27); };
+const chime = () => { for (const [m, v, l] of [[1, .2, 2.4], [2, .1, 1.6], [2.76, .07, 1.1], [5.4, .03, .5]]) tone(294 * m, v, l); };
+
+if (!window.THREE) $('load').textContent = 'โหลดฉาก 3 มิติไม่สำเร็จ ลองรีเฟรชอีกครั้ง';
+else try { build(); $('load').remove(); } catch (e) { console.error(e); $('load').textContent = 'เครื่องนี้เปิดฉาก 3 มิติไม่ได้ ลองเปิดในเบราว์เซอร์อื่น'; }
+
+function build() {
+  const T = THREE; T.ColorManagement.legacyMode = false;
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+  R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .05, 90); S.fog = new T.Fog('#0a2b22', 20, 48);
+  const tex = (w, h, fn, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; };
+  const mesh = (g, m, x = 0, y = 0, z = 0, p = S) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+
+  // ---------- แสงสะท้อนรอบฉาก ----------
+  { const e = new T.Scene(), b = (c, k, x, y, z, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
+    e.background = new T.Color('#0d3325'); b('#ffe2b0', 9, 0, 6, 1, 5, 3); b('#ffffff', 6, -6, 3, 3, 2, 4); b('#ffc890', 5, 6, 2, -2, 2, 4); b('#8fd6b0', 3, 0, 2, -7, 8, 2);
+    const p = new T.PMREMGenerator(R); S.environment = p.fromScene(e, .03).texture; p.dispose(); }
+
+  // ---------- ท้องฟ้า พื้น พรม ----------
+  mesh(new T.SphereGeometry(60, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, toneMapped: false, map: tex(1024, 512, (g, w, h) => {
+    const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#020d0c'); q.addColorStop(.32, '#06251f'); q.addColorStop(.47, '#17574a'); q.addColorStop(.52, '#5d8f5c'); q.addColorStop(.56, '#0a2018'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+  }) })).castShadow = false;
+  const floor = mesh(new T.CircleGeometry(50, 48), new T.MeshStandardMaterial({ roughness: .55, envMapIntensity: .35, map: tex(512, 512, (g, w, h) => {
+    for (let i = 0; i < 8; i++) { g.fillStyle = ['#5a3420', '#4d2b1a', '#653c25', '#48281a'][i % 4]; g.fillRect(i * 64, 0, 64, h); g.fillStyle = '#23120b'; g.fillRect(i * 64, 0, 3, h); g.fillRect(i * 64, (i * 197) % h, 64, 3); g.globalAlpha = .12; for (let j = 0; j < 14; j++) { g.fillStyle = j % 2 ? '#000' : '#ffc48a'; g.fillRect(i * 64 + rnd(4, 60), 0, rnd(.6, 2), h); } g.globalAlpha = 1; }
+  }, [14, 14]) }), 0, -.02); floor.rotation.x = -Math.PI / 2;
+  const rug = mesh(new T.CircleGeometry(3.3, 72), new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: .3, map: tex(1024, 1024, (g, w) => {
+    g.translate(w / 2, w / 2); const ring = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); };
+    ring(512, '#f3e3bf'); ring(480, '#8e1f33'); ring(415, '#f3e3bf'); ring(398, '#74182a');
+    for (let i = 0; i < 36; i++) { g.save(); g.rotate(i / 36 * TAU); g.fillStyle = i % 2 ? '#f3e3bf' : '#ffb765'; g.beginPath(); g.moveTo(0, -474); g.lineTo(26, -446); g.lineTo(0, -420); g.lineTo(-26, -446); g.fill(); g.fillStyle = '#c4485a55'; g.beginPath(); g.ellipse(0, -330, 17, 48, 0, 0, TAU); g.fill(); g.restore(); }
+  }) }), 0, .005); rug.rotation.x = -Math.PI / 2;
+
+  // ---------- โต๊ะเขียว ----------
+  const TOP = 4.2, RAD = 3.6, table = new T.Group(); S.add(table);
+  const cloth = tex(256, 256, (g, w) => { g.fillStyle = '#0f8a4b'; g.fillRect(0, 0, w, w); g.fillStyle = '#0a5e35aa'; g.fillRect(0, 0, 128, w); g.fillRect(0, 0, w, 128); g.fillStyle = '#ffffff12'; for (let i = 0; i < w; i += 8) g.fillRect(i, 0, 3, w); g.strokeStyle = '#c9ea7a88'; g.lineWidth = 3; g.strokeRect(1, 1, 126, 126); });
+  cloth.wrapS = cloth.wrapT = T.RepeatWrapping;
+  const cm = new T.MeshStandardMaterial({ map: cloth, roughness: .85, side: T.DoubleSide, envMapIntensity: .55, emissive: '#0b5a30', emissiveIntensity: .22 });
+  { const g = new T.CylinderGeometry(RAD + .06, RAD + .06, .1, 96), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 9, u.getY(i) * 9); mesh(g, cm, 0, TOP + .05, 0, table); }
+  mesh(new T.CylinderGeometry(RAD, RAD, .12, 72), new T.MeshStandardMaterial({ color: '#1c6b40', roughness: .6 }), 0, TOP - .07, 0, table).castShadow = false;
+  const NU = 300, NV = 14, skirt = mesh(new T.PlaneGeometry(1, 1, NU, NV), cm, 0, 0, 0, table);
+  const hem = mesh(new T.PlaneGeometry(1, 1, NU, 1), new T.MeshStandardMaterial({ color: '#f1c75b', metalness: .8, roughness: .3, side: T.DoubleSide }), 0, 0, 0, table); skirt.castShadow = hem.castShadow = false;
+  function drape(open) { // แหวกผ้าด้านหน้า
+    const f = (u, v) => { const d = (u - .5) * TAU, g = open * .95, a = Math.PI + d, s = Math.PI - Math.abs(d), th = (d < 0 ? -1 : 1) * (Math.PI - (g + s * (Math.PI - g) / Math.PI)); // d=0 คือด้านหลัง, ±PI คือด้านหน้า
+      const bunch = Math.exp(-s * 2.2) * open, r = RAD + .08 + v * .22 + Math.sin(a * 26) * (.03 + .1 * v) * (1 + bunch * 1.6), lift = bunch * v * .35;
+      return [Math.sin(th) * r, TOP + .06 - v * (TOP - .14 + Math.sin(a * 26 + 1) * .05) + lift, -Math.cos(th) * r]; };
+    for (const [m, nv, a, b] of [[skirt, NV, 0, 1], [hem, 1, .962, 1]]) { const p = m.geometry.attributes.position, uv = m.geometry.attributes.uv; let i = 0;
+      for (let y = 0; y <= nv; y++) for (let x = 0; x <= NU; x++, i++) { const v = a + y / nv * (b - a), q = f(x / NU, v), k = m === hem ? 1.004 : 1; p.setXYZ(i, q[0] * k, q[1], q[2] * k); if (m === skirt) uv.setXY(i, x / NU * 26, v * 5); }
+      p.needsUpdate = uv.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); }
+  }
+  drape(.1);
+  const wood = new T.MeshStandardMaterial({ color: '#14593a', roughness: .4 });
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, x = Math.sin(a) * 2.75, z = Math.cos(a) * 2.75; mesh(new T.LatheGeometry([[.13, 0], [.2, .1], [.12, .3], [.17, .9], [.12, 1.2], [.2, 3], [.24, 3.3], [.16, 3.4], [.26, 3.5], [.26, 4.1]].map(q => new T.Vector2(...q)), 20), wood, x, 0, z, table); }
+
+  // ---------- ลูกโป่ง 2027 ----------
+  const foil = new T.MeshStandardMaterial({ color: '#ffc648', metalness: 1, roughness: .16, envMapIntensity: 1.7 }), year = new T.Group(); S.add(year);
+  const tube = (pts, p, line) => { const v = pts.map(q => V(q[0], q[1], 0)); mesh(new T.TubeGeometry(line ? new T.LineCurve3(v[0], v[1]) : new T.CatmullRomCurve3(v), line ? 4 : 40, .19, 16), foil, 0, 0, 0, p); for (const e of [v[0], v.at(-1)]) mesh(new T.SphereGeometry(.19, 16, 12), foil, e.x, e.y, 0, p); };
+  const digits = [2, 0, 2, 7].map((d, i) => { const g = new T.Group(); g.position.x = (i - 1.5) * 1.22; year.add(g);
+    if (d === 2) { tube([[-.38, .42], [-.22, .72], [.08, .8], [.37, .6], [.34, .25], [.02, -.18], [-.38, -.62]], g); tube([[-.38, -.62], [.42, -.62]], g, 1); }
+    if (d === 0) { const c = new T.CatmullRomCurve3([...Array(16)].map((_, k) => V(Math.cos(k / 16 * TAU) * .36, Math.sin(k / 16 * TAU) * .7 + .08, 0)), true); mesh(new T.TubeGeometry(c, 64, .19, 16, true), foil, 0, 0, 0, g); }
+    if (d === 7) { tube([[-.38, .78], [.42, .78]], g, 1); tube([[.42, .78], [-.08, -.62]], g, 1); } return g; });
+  year.position.set(0, TOP + 1.0, 0);
+
+  // ---------- จานหน้าปัดนาฬิกา ----------
+  const PR = 1.36, plate = new T.Group(); S.add(plate);
+  const face = (g, w) => { g.setTransform(1, 0, 0, 1, w / 2, w / 2); const ring = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); };
+    ring(w / 2, '#fffaf0'); ring(w * .49, '#1a7d49'); ring(w * .465, '#fffaf0'); ring(w * .27, '#d5a93c'); ring(w * .266, '#fffaf0');
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#14673c'; g.font = `600 ${w * .056}px ${FONT}`;
+    GRAPES.forEach((q, i) => { const a = (i + 1) / 12 * TAU; g.fillText(q[1], Math.sin(a) * w * .362, -Math.cos(a) * w * .362); });
+    for (let i = 0; i < 60; i++) { g.save(); g.rotate(i / 60 * TAU); g.fillStyle = '#d5a93c'; g.fillRect(-1.5, -w * .262, 3, i % 5 ? w * .012 : w * .03); g.restore(); } };
+  const ft = tex(1024, 1024, face); document.fonts?.load(`600 40px Mitr`, 'ม.ค.').then(() => { const g = ft.image.getContext('2d'); face(g, 1024); ft.needsUpdate = true; }).catch(() => {});
+  mesh(new T.LatheGeometry([[0, 0], [.8, 0], [1.1, .05], [1.42, .17], [1.46, .2], [1.42, .215], [1.36, .19], [1.1, .09], [0, .06]].map(q => new T.Vector2(...q)), 80), new T.MeshPhysicalMaterial({ color: '#e9dcc2', roughness: .22, clearcoat: 1, envMapIntensity: .5 }), 0, .02, 0, plate);
+  const fc = mesh(new T.CircleGeometry(PR, 80), new T.MeshPhysicalMaterial({ map: ft, color: '#e9dfcb', roughness: .35, clearcoat: .5, envMapIntensity: .3 }), 0, .2, 0, plate); fc.rotation.x = -Math.PI / 2; fc.castShadow = false;
+  const gold = new T.MeshStandardMaterial({ color: '#f0b93a', metalness: 1, roughness: .25 });
+  const hand = (l, w) => { const s = new T.Shape(); s.moveTo(-w, 0); s.lineTo(-w * .7, l * .75); s.lineTo(0, l); s.lineTo(w * .7, l * .75); s.lineTo(w, 0); const m = mesh(new T.ExtrudeGeometry(s, { depth: .025, bevelSize: .008, bevelThickness: .008, bevelSegments: 2 }), gold, 0, .23, 0, plate), g = new T.Group(); m.rotation.x = -Math.PI / 2; g.add(m); plate.add(g); return g; };
+  const hourH = hand(.42, .045), minH = hand(.62, .03); minH.position.y = .03; mesh(new T.SphereGeometry(.07, 20, 14), gold, 0, .28, 0, plate);
+
+  // ---------- องุ่น ----------
+  const gm = new T.MeshPhysicalMaterial({ roughness: .22, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: .95, map: tex(256, 128, (g, w, h) => {
+    const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#9cc53a'); q.addColorStop(.5, '#74ad22'); q.addColorStop(1, '#4f8c14'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(226,245,150,${rnd(.08, .28)})`; g.lineWidth = rnd(1, 3); g.beginPath(); const x = i / 26 * w; g.moveTo(x, 0); g.quadraticCurveTo(x + rnd(-8, 8), h / 2, x, h); g.stroke(); }
+    for (let i = 0; i < 170; i++) { g.fillStyle = `rgba(250,255,215,${rnd(.12, .5)})`; const s = rnd(.6, 1.7); g.fillRect(rnd(0, w), rnd(0, h), s, s); }
+  }) });
+  gm.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    { float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.); totalEmissiveRadiance+=vec3(.42,.62,.05)*(pow(1.-nv,2.2)*.42+.05); }`); }; // แสงลอดเนื้อองุ่น
+  const gg = new T.SphereGeometry(.215, 40, 28), sg = new T.CylinderGeometry(.013, .022, .13, 8), sm = new T.MeshStandardMaterial({ color: '#6d5a25', roughness: .9 });
+  const grapes = GRAPES.map((_, i) => { const a = (i + 1) / 12 * TAU, g = new T.Group(), b = new T.Mesh(gg, gm); b.scale.set(1, 1.24, 1); b.castShadow = b.receiveShadow = true; b.rotation.y = i * 1.7; g.add(b); const st = new T.Mesh(sg, sm); st.position.y = .31; st.rotation.z = .25; st.castShadow = true; g.add(st);
+    g.rotation.order = 'YXZ'; g.rotation.set(1.2, Math.PI - a, 0); // นอนเอียง ขั้วหันเข้ากลางจาน
+    g.userData = { i, home: V(Math.sin(a) * .985, .43, -Math.cos(a) * .985), rot: g.rotation.clone(), eaten: false }; g.position.copy(g.userData.home); S.add(g); return g; });
+
+  // ---------- แก้วกับโคมไฟ ----------
+  const glass = new T.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: .22, roughness: .04, envMapIntensity: 2.2, side: T.DoubleSide, depthWrite: false }), drink = new T.MeshStandardMaterial({ color: '#ffd873', emissive: '#c07a14', emissiveIntensity: .5, transparent: true, opacity: .85, roughness: .1 });
+  for (const [x, z] of [[-1.72, -1.2], [-1.98, -1.62]]) { const g = new T.Group(); g.position.set(x, 0, z); S.add(g); mesh(new T.LatheGeometry([[.27, 0], [.25, .02], [.03, .05], [.025, .55], [.14, .72], [.19, 1.0], [.17, 1.55]].map(q => new T.Vector2(...q)), 32), glass, 0, .01, 0, g).castShadow = false; mesh(new T.LatheGeometry([[0, .6], [.12, .73], [.175, 1.0], [.168, 1.32], [0, 1.32]].map(q => new T.Vector2(...q)), 28), drink, 0, .01, 0, g).castShadow = false; }
+  const flame = new T.MeshBasicMaterial({ color: new T.Color('#ffd27a').multiplyScalar(2.2) }), wax = new T.MeshStandardMaterial({ color: '#fff0d2', emissive: '#ff9a3c', emissiveIntensity: .35, roughness: .6 }), flames = [];
+  for (const [x, z, h] of [[1.75, -1.1, .55], [2.05, -1.45, .8], [2.3, -1.05, .4]]) { mesh(new T.CylinderGeometry(.16, .17, h, 24), wax, x, h / 2, z); const f = mesh(new T.SphereGeometry(.05, 12, 10), flame, x, h + .1, z); f.scale.y = 2; f.castShadow = false; flames.push(f); }
+
+  // ---------- ไฟประดับ ----------
+  const dot = tex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.22, '#ffffffd0'); q.addColorStop(.5, '#ffffff30'); q.addColorStop(1, '#ffffff00'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
+  { const p = []; for (let i = 0; i < 700; i++) { const a = rnd(0, TAU), y = rnd(.06, .95), q = Math.sqrt(1 - y * y); p.push(Math.sin(a) * q * 55, y * 55, Math.cos(a) * q * 55); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); S.add(new T.Points(g, new T.PointsMaterial({ size: 2.2, sizeAttenuation: false, map: dot, transparent: true, opacity: .8, depthWrite: false, fog: false, color: '#fff4d2' }))); }
+  { const p = [], c = [], cols = ['#ffd27a', '#ffb35c', '#fff0c8', '#c5ee5b'].map(q => new T.Color(q));
+    for (let s = 0; s < 3; s++) for (let i = 0; i <= 54; i++) { const u = i / 54, a = Math.PI + (u - .5) * 4.4, sw = Math.abs(Math.sin(u * Math.PI * (4 + s))); p.push(Math.sin(a) * 3.42, 3.75 - s * .62 - sw * .5, Math.cos(a) * 3.42); const k = cols[(i + s) % 4]; c.push(k.r, k.g, k.b); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    table.add(new T.Points(g, new T.PointsMaterial({ size: .3, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }))); }
+  S.add(new T.HemisphereLight('#a9e6cb', '#4a2a18', .3));
+  const spot = new T.SpotLight('#ffdca0', 1.15, 14, 1.0, .7, 1); spot.position.set(1.2, 3.9, .9); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -.0006; spot.shadow.radius = 5; spot.shadow.camera.near = .5; S.add(spot, spot.target);
+  const warm = new T.PointLight('#ffa04a', 1.5, 6, 1.6); warm.position.set(1.4, 1.5, -1.5); S.add(warm);
+  const back = new T.PointLight('#ffcf8a', .5, 7, 1.4); back.position.set(-.6, 2.7, -1.6); S.add(back);
+  const facel = new T.PointLight('#ffe6cf', .42, 7, 1); facel.position.set(.5, 2.7, 1.6); S.add(facel);
+  const moon = new T.DirectionalLight('#ffe9c9', 1.5); moon.position.set(-5, 9, 10); S.add(moon);
+
+  // ---------- ประกาย น้ำองุ่น พลุ ----------
+  const PN = 3600, pp = new Float32Array(PN * 3).fill(-999), pc = new Float32Array(PN * 3), pd = Array.from({ length: PN }, () => ({ l: 0 })), pg = new T.BufferGeometry(); let ph = 0;
+  pg.setAttribute('position', new T.BufferAttribute(pp, 3)); pg.setAttribute('color', new T.BufferAttribute(pc, 3));
+  const dust = new T.Points(pg, new T.PointsMaterial({ size: .16, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, toneMapped: false })); dust.frustumCulled = false; S.add(dust);
+  function spray(o, n, sp, life, cols, grav, drag) { for (let i = 0; i < n; i++) { const k = ph++ % PN, z = rnd(-1, 1), a = rnd(0, TAU), r = Math.sqrt(1 - z * z), s = sp * rnd(.55, 1); pp.set([o.x, o.y, o.z], k * 3); pd[k] = { v: [Math.cos(a) * r * s, z * s, Math.sin(a) * r * s], l: life * rnd(.6, 1), m: life, c: new T.Color(cols[i % cols.length]), g: grav, d: drag }; } }
+  const firework = () => { const o = V(rnd(-5, 5) * Math.min(1, cam.aspect * 1.6), rnd(4.6, 10.5), rnd(-9, -5)); spray(o, 240, rnd(5, 8), 2, [['#ff5a6e', '#ffd0a0'], ['#c5ee5b', '#ffffff'], ['#ffc648', '#fff2c4'], ['#5fe3c0', '#ffffff'], ['#ff8fc4', '#ffe2ef']][Math.random() * 5 | 0], 1.5, 1.9); tone(90, .3, .5, 0, 34); hiss(500, .25, .45); };
+  const lovework = () => { const o = V(rnd(-3.2, 3.2) * Math.min(1, cam.aspect * 1.6), rnd(6, 9.5), rnd(-9, -6)), k0 = ph, n = 170; spray(o, n, 0, 2.3, ['#ff3d62', '#ff7d99', '#ffc2cf'], .7, 1.9); for (let i = 0; i < n; i++) { const a = rnd(0, TAU), s = .36 * (i % 4 ? 1 : rnd(.3, 1)); pd[(k0 + i) % PN].v = [16 * Math.sin(a) ** 3 * s, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s, rnd(-.3, .3)]; } tone(90, .3, .5, 0, 34); hiss(500, .25, .45); };
+
+  // ---------- ตัวละคร ----------
+  const std = (c, o) => new T.MeshStandardMaterial({ color: c, roughness: .75, envMapIntensity: .45, ...o }), ball = (p, m, r, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mesh(new T.SphereGeometry(r, 32, 24), m, x, y, z, p); o.scale.set(sx, sy, sz); return o; };
+  const UP = V(0, 1, 0), limb = (m, a, b) => { m.position.copy(a).add(b).multiplyScalar(.5); const d = b.clone().sub(a); m.scale.y = d.length(); m.quaternion.setFromUnitVectors(UP, d.normalize()); };
+  function person(shirt, pants, hair, hatC) {
+    const g = new T.Group(), skin = std('#ffc7a0', { roughness: .55 }), sh = std(shirt, { roughness: .95 }), pn = std(pants), hr = std(hair, { roughness: .42 }), dark = std('#2a1512', { roughness: .15 }), white = new T.MeshBasicMaterial({ color: '#fff' }), c = { g, long: new T.Group(), short: new T.Group(), arms: {}, hand: {}, chew: 0, open: 0, happy: 0, blush: 0, turn: 0, wow: 0 };
+    ball(g, sh, .6, 0, .82, 0, 1, 1.2, .82); ball(g, pn, .56, 0, .34, 0, 1.12, .6, 1);
+    const collar = mesh(new T.TorusGeometry(.25, .08, 12, 32), sh, 0, 1.47, .02, g); collar.rotation.x = Math.PI / 2;
+    for (const q of [-1, 1]) { const l = mesh(new T.CapsuleGeometry(.2, .62, 8, 18), pn, q * .36, .22, .42, g); l.rotation.set(Math.PI / 2, 0, q * 1.05); ball(g, std('#fff3e2'), .18, -q * .2, .17, .74, 1.4, .8, 1); }
+    // หัวใจบนอกเสื้อ
+    const hh = new T.Mesh(heartG, std('#fff3e2')); hh.scale.setScalar(.15); hh.position.set(0, .93, .5); hh.rotation.x = -.12; g.add(hh);
+    const h = c.head = new T.Group(); h.position.set(0, 2.12, .04); g.add(h);
+    ball(h, skin, .72, 0, 0, 0, 1.08, .96, .98); for (const q of [-1, 1]) ball(h, skin, .15, q * .77, -.08, 0, .6, 1, .9);
+    c.eyes = [-1, 1].map(q => { const e = new T.Group(); e.position.set(q * .29, -.03, .655); e.rotation.y = q * .36; h.add(e); ball(e, dark, .1, 0, 0, 0, .85, 1.25, .45); const w = ball(e, white, .034, .028, .05, .044); w.castShadow = false; ball(e, white, .016, -.03, -.045, .046).castShadow = false; return e; });
+    c.smiles = [-1, 1].map(q => { const m = mesh(new T.TorusGeometry(.095, .022, 8, 20, Math.PI), dark, q * .29, -.06, .68, h); m.rotation.y = q * .36; return m; });
+    for (const q of [-1, 1]) { const b = mesh(new T.CapsuleGeometry(.018, .11, 4, 8), hr, q * .29, .2, .665, h); b.rotation.set(-.25, q * .3, Math.PI / 2 - q * .12); }
+    ball(h, std('#f7ae86'), .045, 0, -.15, .715, 1.1, .8, .7);
+    c.cheeks = [-1, 1].map(q => { const m = ball(h, skin, .2, q * .4, -.25, .43); return m; });
+    c.bl = [-1, 1].map(q => { const m = new T.Mesh(new T.CircleGeometry(.14, 28), new T.MeshBasicMaterial({ map: dot, color: '#ff4d6d', transparent: true, depthWrite: false })); m.position.set(q * .47, -.2, .635); m.rotation.set(.12, q * .62, 0); m.scale.set(1.5, 1.1, 1); h.add(m); return m; });
+    c.smile = mesh(new T.TorusGeometry(.1, .02, 8, 20, Math.PI), std('#8c2f2a'), 0, -.25, .675, h); c.smile.rotation.z = Math.PI; c.smile.rotation.x = .2;
+    c.mouth = ball(h, std('#7d1a22', { roughness: .3 }), .13, 0, -.31, .625, 1, 1, .5);
+    // ผม
+    const cap = mesh(new T.SphereGeometry(.79, 40, 24, 0, TAU, 0, 1.62), hr, 0, .05, -.07, h); cap.rotation.x = -.48; cap.scale.set(1.09, 1, 1);
+    for (let i = 0; i < 6; i++) { const u = (i - 2.5) / 2.5, b = ball(h, hr, .24, u * .54, .43 - u * u * .1, .56 - u * u * .24, .8, 1, .5); b.rotation.set(-.35, u * .7, -u * .5); }
+    h.add(c.long, c.short);
+    ball(c.long, hr, .74, 0, -.38, -.28, 1.12, 1.25, .72); for (const q of [-1, 1]) { const l = mesh(new T.CapsuleGeometry(.17, .82, 8, 18), hr, q * .76, -.42, .1, c.long); l.rotation.z = q * .06; ball(c.long, hr, .19, q * .8, -.92, .14, 1, 1.1, 1); }
+    for (const [x, y, z, a] of [[-.2, .82, .1, .5], [.1, .86, .05, -.2], [.36, .76, .05, -.7], [-.5, .66, 0, .9]]) { const k = mesh(new T.ConeGeometry(.17, .4, 14), hr, x, y, z, c.short); k.rotation.z = a; } for (const q of [-1, 1]) ball(c.short, hr, .2, q * .75, .12, .12, .5, 1.3, .9);
+    const hat = new T.Group(); hat.position.set(.24, .82, 0); hat.rotation.z = -.26; h.add(hat);
+    mesh(new T.ConeGeometry(.27, .6, 28), std(hatC, { roughness: .4 }), 0, .2, 0, hat); for (let i = 0; i < 3; i++) { const o = mesh(new T.TorusGeometry(.225 - i * .075, .022, 8, 28), gold, 0, -.0 + i * .17, 0, hat); o.rotation.x = Math.PI / 2; } ball(hat, gold, .085, 0, .53, 0);
+    for (const q of [-1, 1]) { c.arms[q] = [mesh(new T.CylinderGeometry(.155, .17, 1, 16), sh, 0, 0, 0, g), mesh(new T.CylinderGeometry(.12, .155, 1, 16), sh, 0, 0, 0, g), ball(g, sh, .165, 0, 0, 0), ball(g, skin, .145, 0, 0, 0), ball(g, sh, .19, q * .5, 1.24, .04)]; c.hand[q] = V(q * .5, .62, .72); }
+    S.add(g); return c;
+  }
+  const REST = q => V(q * .5, .62, .72);
+  function pose(c, t, ph) {
+    const bz = calm ? 0 : Math.sin(t * 2 + ph) * .012, blink = !calm && (t * .37 + ph) % 1 < .03 ? .12 : 1;
+    for (const q of [-1, 1]) { const a = V(q * .5, 1.24, .04), b = c.hand[q], e = a.clone().add(b).multiplyScalar(.5).add(V(q * .2, -.16, -.05)), [u, l, el, h] = c.arms[q]; limb(u, a, e); limb(l, e, b); el.position.copy(e); h.position.copy(b); }
+    c.head.position.y = 2.12 + bz * 2 + Math.abs(Math.sin(c.chew * Math.PI * 3)) * .03; c.head.rotation.set(-c.open * .1 + .05, c.turn, c.tilt || 0);
+    const hp = c.happy > .5; c.eyes.forEach(e => { e.visible = !hp; e.scale.set(1 + c.wow * .25, blink * (1 + c.wow * .25), 1); }); c.smiles.forEach(e => e.visible = hp);
+    const ch = c.chew > 0 && c.chew < 1 ? Math.sin(c.chew * Math.PI * 3) ** 2 : 0; c.cheeks.forEach((m, i) => m.scale.setScalar(1 + ch * (i ? .42 : .3))); c.bl.forEach(m => { m.material.opacity = Math.min(1, c.blush); m.position.z = .635 + ch * .07; });
+    const o = Math.max(c.open, c.wow * .55); c.mouth.visible = o > .05; c.smile.visible = !c.mouth.visible; c.mouth.scale.set(.7 + o * .5, .2 + o * .95, .5);
+  }
+  const hs = new T.Shape(); hs.moveTo(0, -1); hs.bezierCurveTo(-.5, -.55, -1.15, -.05, -1.1, .45); hs.bezierCurveTo(-1.05, 1.05, -.3, 1.15, 0, .5); hs.bezierCurveTo(.3, 1.15, 1.05, 1.05, 1.1, .45); hs.bezierCurveTo(1.15, -.05, .5, -.55, 0, -1);
+  const heartG = new T.ExtrudeGeometry(hs, { depth: .22, bevelSize: .16, bevelThickness: .2, bevelSegments: 5, curveSegments: 14 }); heartG.translate(0, 0, -.11);
+  const me = person('#3f8fe0', '#2f3a55', '#1f1a1c', '#ffd04f'), you = person('#ff86a3', '#fff0dc', '#43241a', '#ff5f7f'); const CZ = -1.95; me.g.position.z = you.g.position.z = CZ; you.g.visible = false; you.blush = .8; me.blush = .3;
+  me.long.visible = you.short.visible = false; // เขาผมสั้น เธอผมยาว
+  // หัวใจลอย
+  const hm = ['#ff4d6d', '#ff8fab', '#ffd3dc'].map(c => new T.MeshPhysicalMaterial({ color: c, roughness: .2, clearcoat: 1, emissive: c, emissiveIntensity: .18 })), love = [...Array(36)].map((_, i) => { const m = new T.Mesh(heartG, hm[i % 3]); m.visible = false; S.add(m); return { m, l: 0 }; }); let lh = 0;
+  function hearts(o, n, w = .7, size = .13) { for (let i = 0; i < (calm ? 2 : n); i++) { const p = love[lh++ % love.length]; p.m.position.set(o.x + rnd(-w, w), o.y + rnd(-.2, .3), o.z + rnd(-.1, .4)); p.l = p.d = rnd(1.5, 2.6); p.s = size * rnd(.6, 1.2); p.v = rnd(.5, 1.1); p.w = rnd(0, 6); p.m.visible = true; } }
+  const big = new T.Mesh(heartG, hm[0]); big.visible = false; S.add(big);
+
+  // ---------- กล้อง ----------
+  let view = 'intro', px = 0, pxT = 0, py = 0, pyT = 0; const from = { p: V(0, 0, 0), t: V(0, 0, 0), f: 50 }, cur = { p: V(0, 0, 0), t: V(0, 0, 0), f: 50 };
+  function shot(n) { const a = Math.min(cam.aspect, 1.15), d = (w, f) => w / (Math.tan(f * Math.PI / 360) * a);
+    if (n === 'intro') { const z = d(3.95, 46); return { p: V(0, 6.2, z), t: V(0, z * .15 + .3, 0), f: 46 }; }
+    if (n === 'eat') { const k = Math.max(d(1.6, 72), 3.3); return { p: V(0, .3 + k * .6, k * .8), t: V(0, 1.22, -.5), f: 72 }; }
+    const z = d(2.55, 58); return { p: V(0, 2.7, z - 1.9), t: V(0, 2.3, -1.9), f: 58 }; }
+  const tweens = []; function tween(sec, fn, done, wait = 0) { tweens.push({ t: -wait, d: calm ? Math.min(sec, .05) : sec, fn, done }); }
+  const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, outBack = x => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
+  let moving = 0; function fly(n, sec, wait = 0) { tween(sec, k => { if (view !== n) { from.p.copy(cur.p); from.t.copy(cur.t); from.f = cur.f; view = n; } moving = 1; const s = shot(n), e = ease(k); cur.p.lerpVectors(from.p, s.p, e); cur.t.lerpVectors(from.t, s.t, e); cur.f = from.f + (s.f - from.f) * e; }, () => moving = 0, wait); }
+  function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio || 1, quality)); R.setSize(w, h, false); cam.aspect = w / h; if (!moving) { const s = shot(view); cur.p.copy(s.p); cur.t.copy(s.t); cur.f = s.f; } }
+  let quality = 2; size(); addEventListener('resize', size);
+
+  // ---------- เล่น ----------
+  let state = 'intro', eaten = 0, shotCanvas = null, photo = null, shows = 0;
+  const say = (h, p) => { const m = $('msg'); m.children[0].textContent = h; m.children[1].textContent = p; m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); };
+  const setHands = (k) => { hourH.rotation.y = -k * TAU / 12; minH.rotation.y = -k * TAU; };
+  setHands(10.86);
+  $('go').onclick = () => { if (state !== 'intro') return; wake(); state = 'dive'; stage.dataset.s = 'dive'; hiss(700, .3, .5, .2);
+    tween(1.5, k => drape(.1 + .9 * ease(k))); fly('eat', 2.3, .35);
+    tween(.01, () => {}, () => { state = 'eat'; stage.dataset.s = 'eat'; }, calm ? .1 : 2.4); };
+  let busy = false; const queue = [], wpos = (c, v) => c.g.localToWorld(v.clone());
+  function eat(g) { if (state !== 'eat' || !g || g.userData.eaten) return; g.userData.eaten = true; queue.push(g); run(); }
+  function run() {
+    if (busy || !queue.length) return; busy = true; const g = queue.shift(), n = ++eaten, q = GRAPES[g.userData.i], a = g.position.clone(), r = g.quaternion.clone(), sd = a.x >= 0 ? 1 : -1;
+    const h = me.hand[sd], h0 = REST(sd), hc = V(sd * .82, 1.3, .95), hm2 = V(sd * .1, 1.72, .92), c0 = 10.86 + (n - 1) * .095; $('n').textContent = `${n} / 12`;
+    tween(.46, k => { const e = ease(k); h.lerpVectors(h0, hc, e); g.position.lerpVectors(a, wpos(me, hc).add(V(0, .16, .06)), e); g.position.y += Math.sin(k * Math.PI) * .75; g.quaternion.copy(r); g.rotateY(e * 6); g.scale.setScalar(1 - .15 * e); me.turn = sd * .3 * e; me.wow = e * .35; setHands(c0 + .095 * e); }, () => {
+      chime(); tween(.34, k => { const e = ease(k); h.lerpVectors(hc, hm2, e); g.position.copy(wpos(me, h)).add(V(-sd * .06 * e, .16 - .07 * e, .06)); g.scale.setScalar(.85 - .3 * e); me.turn = sd * .3 * (1 - e); me.open = e; }, () => {
+        g.visible = false; me.open = 0; me.wow = 0; me.happy = 1; me.blush = .3 + n * .055; crunch(); navigator.vibrate?.(35); say(q[2], `${q[0]}: ${q[3]}`); const m = wpos(me, V(0, 1.8, .85)); spray(m, 26, 1.1, .5, ['#d8f58a', '#9ed83a'], 3.5, 1.6); hearts(wpos(me, V(0, 2.5, .3)), 2 + (n / 3 | 0));
+        tween(.75, k => { me.chew = k; h.lerpVectors(hm2, h0, ease(Math.min(1, k * 1.5))); }, () => { me.chew = 0; me.happy = 0; busy = false; if (n === 12) meet(); else run(); }); }); });
+  }
+  function meet() { // ครบ 12 ลูก มีคนมุดเข้ามา
+    state = 'win'; stage.dataset.s = 'meet';
+    tween(.01, () => {}, () => { say('เอ๊ะ ใครมา', 'มีคนมุดเข้ามาใต้โต๊ะ'); hiss(700, .3, .5); you.g.visible = true; you.g.position.x = 4; }, calm ? .3 : 1.5);
+    tween(1.5, k => { const e = ease(k); you.g.position.x = 4 - 3.2 * e; you.g.position.y = Math.abs(Math.sin(k * Math.PI * 4)) * .16 * (1 - k); me.g.position.x = -.8 * e; me.turn = .55 * Math.min(1, k * 2); me.wow = 1; you.turn = -.55; }, () => { bell2(); }, calm ? .35 : 1.55);
+    tween(.8, k => { const e = ease(k); me.wow = you.wow = 0; me.happy = you.happy = 1; me.blush = you.blush = 1; me.turn = .55 - .3 * e; you.turn = -.55 + .3 * e; me.tilt = -.13 * e; you.tilt = .13 * e; me.hand[1].lerpVectors(REST(1), V(.76, .92, .8), e); you.hand[-1].lerpVectors(REST(-1), V(-.76, .92, .8), e); big.visible = true; big.position.set(0, 3.15, CZ + .35); big.scale.setScalar(Math.max(.001, .3 * outBack(k))); }, () => { hearts(V(0, 2.9, CZ - .9), 10, 1.8, .17); finale(); }, calm ? .5 : 3.5);
+  }
+  const bell2 = () => [659, 784, 988].forEach((f, i) => tone(f, .13, 1, i * .1));
+  $('next').onclick = () => { wake(); eat(grapes.find(g => !g.userData.eaten)); };
+  function finale() {
+    setTimeout(() => stage.dataset.s = 'win', 300); tween(1.9, k => { table.position.y = 26 * k * k * k; table.rotation.z = .12 * k * k; }); // โต๊ะลอยหายไป เปิดฟ้า
+    const y0 = year.position.clone(); tween(2.4, k => { const e = ease(k); year.position.set(0, y0.y + (4.72 - y0.y) * e, -2.7 * e); year.scale.setScalar(1 - .02 * e); });
+    fly('win', 2.2, .3); [0, .12, .24, .36, .55].forEach((w, i) => tone([523, 659, 784, 1047, 1319][i], .14, 1.4, w)); for (let i = 0; i < 5; i++) tween(.01, () => {}, () => hearts(V(0, 2.7, CZ - 1.1), 6, 2.3, .2), 1 + i * .75);
+    shows = calm ? 2 : 14; for (let i = 0; i < shows; i++) tween(.01, () => {}, i % 3 === 2 ? firework : lovework, 1 + i * .27);
+    tween(.01, () => {}, () => { shotCanvas = grab(); draw(); $('dlg').showModal(); $('dlg').scrollTop = 0; $('save').focus({ preventScroll: true }); }, calm ? .8 : 5.2);
+  }
+  function grab() { R.render(S, cam); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; }
+  $('again').onclick = () => { $('dlg').close(); eaten = 0; busy = false; queue.length = 0; you.g.visible = big.visible = false; for (const c of [me, you]) { Object.assign(c, { chew: 0, open: 0, happy: 0, turn: 0, wow: 0, tilt: 0 }); c.hand[1].copy(REST(1)); c.hand[-1].copy(REST(-1)); } me.blush = .3; me.g.position.x = 0; year.scale.setScalar(1); $('n').textContent = '0 / 12'; say('แตะองุ่นเลย', 'ขอความรักลูกละเดือน'); tweens.length = 0; moving = 0; table.position.y = 0; table.rotation.z = 0; year.position.set(0, TOP + 1.0, 0); setHands(10.86); drape(1);
+    grapes.forEach((g, i) => { g.userData.eaten = false; g.visible = true; g.position.copy(g.userData.home); g.rotation.copy(g.userData.rot); g.scale.setScalar(.001); tween(.5, k => g.scale.setScalar(Math.max(.001, outBack(k))), null, i * .06); });
+    view = 'eat'; size(); state = 'eat'; stage.dataset.s = 'eat'; };
+
+  const ray = new T.Raycaster(); let dn = null;
+  cv.addEventListener('pointerdown', e => dn = { x: e.clientX, y: e.clientY, a: pxT, b: pyT });
+  addEventListener('pointermove', e => { if (!dn) return; const w = stage.clientWidth; pxT = Math.max(-.32, Math.min(.32, dn.a - (e.clientX - dn.x) / w * .7)); pyT = Math.max(-.1, Math.min(.2, dn.b + (e.clientY - dn.y) / w * .35)); });
+  addEventListener('pointerup', e => { const d = dn; dn = null; if (!d || state !== 'eat' || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return; wake();
+    const r = cv.getBoundingClientRect(); let best = null, bd = Math.max(44, r.width * .11); const x = e.clientX - r.left, y = e.clientY - r.top; // เลือกลูกที่ใกล้นิ้วที่สุด แตะง่ายบนมือถือ
+    for (const g of grapes) if (!g.userData.eaten) { const p = g.position.clone().project(cam), q = Math.hypot((p.x + 1) / 2 * r.width - x, (1 - p.y) / 2 * r.height - y); if (q < bd) { bd = q; best = g; } } eat(best); });
+  addEventListener('pointercancel', () => dn = null);
+
+  // ---------- การ์ดอวด 1080 x 1920 ----------
+  try { $('name').value = localStorage.getItem('grape-name') || ''; } catch {}
+  const card = document.createElement('canvas'); card.width = 1080; card.height = 1920; let blob = null, url = '', job = 0;
+  const cover = (g, im, x, y, w, h, fy = .5) => { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(w / iw, h / ih), sw = w / s, sh = h / s; g.drawImage(im, (iw - sw) / 2, (ih - sh) * fy, sw, sh, x, y, w, h); };
+  async function draw() {
+    const id = ++job; try { await document.fonts.load('600 40px Mitr', 'กA'); } catch {} if (id !== job) return;
+    const g = card.getContext('2d'), W = 1080, H = 1920, PH = 1290; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#7d1836'; g.fillRect(0, 0, W, H);
+    if (photo) cover(g, photo, 0, 0, W, PH, .4); else if (shotCanvas) cover(g, shotCanvas, 0, 0, W, PH, .19);
+    const check = (x, y, w, h) => { for (let j = 0; j * 60 < h; j++) for (let i = 0; i * 60 < w; i++) { g.fillStyle = (i % 2 + j % 2) === 2 ? '#0a5e35' : (i + j) % 2 ? '#0d7441' : '#0f8a4b'; g.fillRect(x + i * 60, y + j * 60, 60, 60); } };
+    const scallop = (y, up) => { const n = 9, r = W / n / 2; g.beginPath(); g.moveTo(0, up ? H : 0); g.lineTo(0, y); for (let i = 0; i < n; i++) g.arc(r + i * r * 2, y, r, Math.PI, 0, !up); g.lineTo(W, up ? H : 0); g.closePath(); };
+    g.save(); g.shadowColor = '#000a'; g.shadowBlur = 40; scallop(150); g.fillStyle = '#0f8a4b'; g.fill(); g.restore(); g.save(); scallop(150); g.clip(); check(0, 0, W, 300); g.restore(); // ชายผ้าโต๊ะห้อยจากขอบบน
+    scallop(150); g.strokeStyle = '#f1c75b'; g.lineWidth = 9; g.stroke();
+    scallop(PH, true); g.fillStyle = '#7d1836'; g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const fit = (s, y, px, c, w = 600) => { g.fillStyle = c; do g.font = `${w} ${px}px ${FONT}`; while (g.measureText(s).width > W - 120 && (px -= 3) > 20); g.fillText(s, W / 2, y); };
+    for (let i = 0; i < 12; i++) { const x = W / 2 + (i - 5.5) * 78, y = PH + 28, q = g.createRadialGradient(x - 9, y - 14, 3, x, y, 38); q.addColorStop(0, '#f4ffc4'); q.addColorStop(.35, '#b4e04a'); q.addColorStop(1, '#5c9c1c'); g.strokeStyle = '#a98a3c'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y - 34); g.lineTo(x + 5, y - 50); g.stroke(); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, 29, 37, 0, 0, TAU); g.fill(); }
+    const nm = $('name').value.trim(), n2 = $('name2').value.trim();
+    fit('ขอรักครบ 12 ลูก!', PH + 210, 124, '#fffbea'); fit(nm && n2 ? `${nm} ♥ ${n2}` : nm ? `${nm} มุดใต้โต๊ะเขียวมาแล้ว` : 'มุดใต้โต๊ะเขียวมาแล้ว', PH + 312, nm && n2 ? 72 : 56, '#ffb3c4');
+    fit(n2 ? 'ปี 2027 ขอข้ามปีกับคนนี้' : 'ปี 2027 ตำแหน่งข้าง ๆ ยังว่าง ทักมาได้เลย', PH + 400, 46, '#fffbea', 400);
+    const d = new Date(); fit(`${d.getDate()} ${GRAPES[d.getMonth()][1]} ${d.getFullYear()} เวลา ${String(d.getHours()).padStart(2, 0)}:${String(d.getMinutes()).padStart(2, 0)} น.`, PH + 490, 38, '#f3b7c5', 400);
+    card.toBlob(b => { if (!b || id !== job) return; blob = b; if (url) URL.revokeObjectURL(url); $('card').src = url = URL.createObjectURL(b); }, 'image/jpeg', .92);
+  }
+  let deb; $('name2').oninput = $('name').oninput = () => { try { localStorage.setItem('grape-name', $('name').value); } catch {} clearTimeout(deb); deb = setTimeout(draw, 250); };
+  $('file').onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { photo = im; $('pic').textContent = 'เปลี่ยนรูป'; draw(); $('dlg').scrollTo({ top: 0, behavior: 'smooth' }); }; im.onerror = () => { $('tip').textContent = 'เปิดรูปนี้ไม่ได้ ลองใช้รูป JPG หรือ PNG'; }; im.src = u; };
+  const framed = self !== top; if (framed) $('save').textContent = 'บันทึกรูป';
+  $('save').onclick = async () => { if (!blob) return; const f = new File([blob], '12-grapes-love-2027.jpg', { type: 'image/jpeg' });
+    if (!framed) { if (navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      if (matchMedia('(hover:hover)').matches) { const a = document.createElement('a'); a.href = url; a.download = f.name; a.click(); $('tip').textContent = 'บันทึกรูปแล้ว'; return; } }
+    $('tip').textContent = 'แตะรูปการ์ดค้างไว้ แล้วเลือกบันทึกรูปภาพ'; $('card').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  $('dlg').addEventListener('cancel', e => e.preventDefault());
+
+  // ---------- วาดทุกเฟรม ----------
+  let dim = 0, last = performance.now(), acc = 0, fr = 0;
+  R.setAnimationLoop(now => {
+    const raw = (now - last) / 1000, dt = Math.min(raw, .05), t = now / 1000; last = now; if ($('dlg').open) return;
+    if (raw < .5) { acc += raw; if (++fr === 50) { if (acc / 50 > .028 && quality > .9) { quality = Math.max(.9, Math.min(quality, devicePixelRatio || 1) * .78); size(); } acc = fr = 0; } }
+    for (const w of [...tweens]) { w.t += Math.min(raw, .25); if (w.t < 0) continue; const k = Math.min(w.t / w.d, 1); w.fn(k); if (k === 1) { tweens.splice(tweens.indexOf(w), 1); w.done?.(); } }
+    px += (pxT - px) * .1; py += (pyT - py) * .1; if (!dn) { pxT *= .97; pyT *= .97; }
+    const sway = calm ? 0 : Math.sin(t * .45) * (view === 'eat' ? .035 : .07), o = cur.p.clone().sub(cur.t), an = px + sway; o.applyAxisAngle(V(0, 1, 0), an); o.y += py * 6;
+    cam.position.copy(cur.t).add(o); cam.fov = cur.f; cam.updateProjectionMatrix(); cam.lookAt(cur.t);
+    pose(me, t, 0); if (you.g.visible) pose(you, t, 1.7); if (big.visible) { big.rotation.y = Math.sin(t * 1.6) * .35; }
+    for (const p of love) if (p.l > 0) { p.l -= dt; p.m.position.y += p.v * dt; p.m.position.x += Math.sin(t * 2.4 + p.w) * .12 * dt; p.m.rotation.y = Math.sin(t * 2 + p.w) * .6; const u = 1 - p.l / p.d; p.m.scale.setScalar(Math.max(.001, p.s * Math.min(1, u * 6) * Math.min(1, p.l * 2.5))); if (p.l <= 0) p.m.visible = false; }
+    if (!calm) { digits.forEach((g, i) => { g.position.y = Math.sin(t * 1.3 + i * .9) * .06; g.rotation.y = Math.sin(t * .8 + i) * .16; });
+      grapes.forEach((g, i) => { if (!g.userData.eaten && state === 'eat') g.position.y = g.userData.home.y + Math.max(0, Math.sin(t * 2.4 - i * .5236)) ** 8 * .1; });
+      flames.forEach((f, i) => f.scale.set(1 + Math.sin(t * 11 + i) * .12, 2 + Math.sin(t * 9 + i * 2) * .3, 1)); warm.intensity = 1.05 + Math.sin(t * 10) * .12 + Math.sin(t * 23) * .08; }
+    for (let i = 0; i < PN; i++) { const p = pd[i]; if (p.l <= 0) continue; p.l -= dt; const j = i * 3; if (p.l <= 0) { pp[j + 1] = -999; continue; } const q = Math.exp(-p.d * dt); for (let a = 0; a < 3; a++) { p.v[a] *= q; if (a === 1) p.v[1] -= p.g * dt; pp[j + a] += p.v[a] * dt; } const b = Math.min(1, p.l / p.m * 1.6) * 1.1; pc[j] = p.c.r * b; pc[j + 1] = p.c.g * b; pc[j + 2] = p.c.b * b; }
+    pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = true; dust.material.size = view === 'win' ? .42 : .13;
+    dim += ((view === 'eat' ? 1 : 0) - dim) * Math.min(1, dt * 3); moon.intensity = 1.5 - 1.42 * dim; R.toneMappingExposure = 1.15 - .22 * dim;
+    R.render(S, cam);
+  });
+}
+}
+</script>
+</body>
+</html>
